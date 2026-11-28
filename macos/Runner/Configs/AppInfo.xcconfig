@@ -11,4 +11,5 @@ PRODUCT_NAME = oxilytics
 PRODUCT_BUNDLE_IDENTIFIER = io.oxisoft.oxilytics
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 io.oxisoft. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 OxiSoft. All rights reserved.
+DEVELOPMENT_TEAM = 75PUXA6477
