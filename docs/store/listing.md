@@ -14,7 +14,7 @@ promotional text 170, description 4000; Play title 30, short description 80, ful
 
 **Promotional text (App Store):** Downloads, crashes, ratings and reviews of all your apps on both stores, in one read-only view of your own self-hosted OxiLytics server.
 
-**Keywords (App Store):** app analytics,downloads,app store connect,google play console,reviews,ratings,crashes,indie,self-hosted
+**Keywords (App Store):** app analytics,downloads,app store connect,google play console,reviews,ratings,crashes,self-hosted
 
 **Description:**
 
