@@ -37,6 +37,7 @@ class SyncScreen extends ConsumerWidget {
                   Icon(Icons.schedule_rounded, color: context.pal.heroA),
                   const SizedBox(width: 12),
                   Expanded(child: Text(context.l.syncNext, style: const TextStyle(fontWeight: FontWeight.w600))),
+                  const SizedBox(width: 12),
                   Text(context.dateTime(s.nextScheduled!), style: const TextStyle(fontWeight: FontWeight.w800)),
                 ]),
               ),
