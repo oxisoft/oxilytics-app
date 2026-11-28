@@ -12,31 +12,44 @@ class GlowBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.pal;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: p.bg,
-        gradient: RadialGradient(
-          center: const Alignment(.9, -1.1),
-          radius: 1.3,
-          colors: [p.bgGlow, p.bg.withValues(alpha: 0)],
-        ),
-      ),
+    // A BoxDecoration paints its gradient INSTEAD of its color, so the base
+    // colour needs its own layer, or the window shows through (white on web).
+    return ColoredBox(
+      color: p.bg,
       child: DecoratedBox(
         decoration: BoxDecoration(
           gradient: RadialGradient(
-            center: const Alignment(-1.2, -.2),
-            radius: 1.1,
-            colors: [p.macos.withValues(alpha: p.isDark ? .07 : .05), p.bg.withValues(alpha: 0)],
+            center: const Alignment(.9, -1.1),
+            radius: 1.3,
+            colors: [p.bgGlow, p.bg.withValues(alpha: 0)],
           ),
         ),
-        child: child,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              center: const Alignment(-1.2, -.2),
+              radius: 1.1,
+              colors: [
+                p.macos.withValues(alpha: p.isDark ? .07 : .05),
+                p.bg.withValues(alpha: 0),
+              ],
+            ),
+          ),
+          child: child,
+        ),
       ),
     );
   }
 }
 
 class Panel extends StatelessWidget {
-  const Panel({super.key, required this.child, this.padding = const EdgeInsets.all(18), this.onTap, this.glow});
+  const Panel({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(18),
+    this.onTap,
+    this.glow,
+  });
   final Widget child;
   final EdgeInsets padding;
   final VoidCallback? onTap;
@@ -51,13 +64,27 @@ class Panel extends StatelessWidget {
         color: p.panel,
         border: Border.all(color: glow?.withValues(alpha: .55) ?? p.line),
         boxShadow: [
-          if (glow != null) BoxShadow(color: glow!.withValues(alpha: p.isDark ? .22 : .16), blurRadius: 32, spreadRadius: -6),
-          if (!p.isDark) BoxShadow(color: const Color(0xFF1B2450).withValues(alpha: .06), blurRadius: 24, offset: const Offset(0, 8)),
+          if (glow != null)
+            BoxShadow(
+              color: glow!.withValues(alpha: p.isDark ? .22 : .16),
+              blurRadius: 32,
+              spreadRadius: -6,
+            ),
+          if (!p.isDark)
+            BoxShadow(
+              color: const Color(0xFF1B2450).withValues(alpha: .06),
+              blurRadius: 24,
+              offset: const Offset(0, 8),
+            ),
         ],
       ),
       child: Material(
         type: MaterialType.transparency,
-        child: InkWell(borderRadius: r, onTap: onTap, child: Padding(padding: padding, child: child)),
+        child: InkWell(
+          borderRadius: r,
+          onTap: onTap,
+          child: Padding(padding: padding, child: child),
+        ),
       ),
     );
   }
@@ -69,14 +96,33 @@ class SectionTitle extends StatelessWidget {
   final Widget? trailing;
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 14),
-        child: Row(children: [
-          Container(width: 4, height: 16, decoration: BoxDecoration(borderRadius: BorderRadius.circular(2), gradient: LinearGradient(colors: [context.pal.heroA, context.pal.heroB], begin: Alignment.topCenter, end: Alignment.bottomCenter))),
-          const SizedBox(width: 10),
-          Expanded(child: Text(text.toUpperCase(), style: Theme.of(context).textTheme.labelSmall?.copyWith(color: context.pal.muted, fontSize: 11.5))),
-          ?trailing,
-        ]),
-      );
+    padding: const EdgeInsets.only(bottom: 14),
+    child: Row(
+      children: [
+        Container(
+          width: 4,
+          height: 16,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(2),
+            gradient: LinearGradient(
+              colors: [context.pal.heroA, context.pal.heroB],
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            text.toUpperCase(),
+            style: Theme.of(context).textTheme.labelSmall
+                ?.copyWith(color: context.pal.muted, fontSize: 11.5),
+          ),
+        ),
+        ?trailing,
+      ],
+    ),
+  );
 }
 
 /// "▲ 12 %" chip. Higher is better unless [inverse] (crashes, uninstalls).
@@ -94,9 +140,19 @@ class DeltaChip extends StatelessWidget {
     final arrow = d > 0 ? '▲' : (d < 0 ? '▼' : '•');
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(color: c.withValues(alpha: .14), borderRadius: BorderRadius.circular(8)),
-      child: Text('$arrow ${context.pct(d.abs())}',
-          style: TextStyle(color: p.isDark ? c : Color.lerp(c, Colors.black, .15), fontWeight: FontWeight.w800, fontSize: 12, fontFeatures: const [FontFeature.tabularFigures()])),
+      decoration: BoxDecoration(
+        color: c.withValues(alpha: .14),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        '$arrow ${context.pct(d.abs())}',
+        style: TextStyle(
+          color: p.isDark ? c : Color.lerp(c, Colors.black, .15),
+          fontWeight: FontWeight.w800,
+          fontSize: 12,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+      ),
     );
   }
 }
@@ -109,35 +165,70 @@ class PlatformSplit extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.pal;
-    final items = values.entries.where((e) => e.value > 0).toList()..sort((a, b) => b.value.compareTo(a.value));
+    final items = values.entries.where((e) => e.value > 0).toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
     final total = items.fold<int>(0, (s, e) => s + e.value);
     if (total == 0) return const SizedBox.shrink();
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      ClipRRect(
-        borderRadius: BorderRadius.circular(6),
-        child: SizedBox(
-          height: 8,
-          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            for (final (i, e) in items.indexed) ...[
-              if (i > 0) SizedBox(width: 2, child: ColoredBox(color: p.panel)),
-              Expanded(flex: (e.value * 1000 ~/ total).clamp(1, 1000), child: ColoredBox(color: p.forPlatform(e.key))),
-            ],
-          ]),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: SizedBox(
+            height: 8,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, e) in items.indexed) ...[
+                  if (i > 0)
+                    SizedBox(width: 2, child: ColoredBox(color: p.panel)),
+                  Expanded(
+                    flex: (e.value * 1000 ~/ total).clamp(1, 1000),
+                    child: ColoredBox(color: p.forPlatform(e.key)),
+                  ),
+                ],
+              ],
+            ),
+          ),
         ),
-      ),
-      if (legend) ...[
-        const SizedBox(height: 10),
-        Wrap(spacing: 14, runSpacing: 6, children: [
-          for (final e in items)
-            Row(mainAxisSize: MainAxisSize.min, children: [
-              Container(width: 8, height: 8, decoration: BoxDecoration(color: p.forPlatform(e.key), shape: BoxShape.circle)),
-              const SizedBox(width: 6),
-              Text('${context.platformName(e.key)} ', style: TextStyle(color: p.muted, fontSize: 12.5)),
-              Text(context.n(e.value), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, fontFeatures: [FontFeature.tabularFigures()])),
-            ]),
-        ]),
+        if (legend) ...[
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 14,
+            runSpacing: 6,
+            children: [
+              for (final e in items)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: p.forPlatform(e.key),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      '${context.platformName(e.key)} ',
+                      style: TextStyle(color: p.muted, fontSize: 12.5),
+                    ),
+                    Text(
+                      context.n(e.value),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 12.5,
+                        fontFeatures: [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        ],
       ],
-    ]);
+    );
   }
 }
 
@@ -147,10 +238,12 @@ class GradientText extends StatelessWidget {
   final TextStyle style;
   @override
   Widget build(BuildContext context) => ShaderMask(
-        blendMode: BlendMode.srcIn,
-        shaderCallback: (r) => LinearGradient(colors: [context.pal.heroA, context.pal.heroB]).createShader(r),
-        child: Text(text, style: style),
-      );
+    blendMode: BlendMode.srcIn,
+    shaderCallback: (r) =>
+        LinearGradient(colors: [context.pal.heroA, context.pal.heroB])
+            .createShader(r),
+    child: Text(text, style: style),
+  );
 }
 
 class AppIcon extends StatelessWidget {
@@ -167,14 +260,31 @@ class AppIcon extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(size * .24),
-        gradient: LinearGradient(colors: [p.heroA, p.heroB], begin: Alignment.topLeft, end: Alignment.bottomRight),
+        gradient: LinearGradient(
+          colors: [p.heroA, p.heroB],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
       ),
-      child: Text(name.isEmpty ? '?' : name.characters.first.toUpperCase(), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: size * .42)),
+      child: Text(
+        name.isEmpty ? '?' : name.characters.first.toUpperCase(),
+        style: TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.w900,
+          fontSize: size * .42,
+        ),
+      ),
     );
     if (url == null) return fallback;
     return ClipRRect(
       borderRadius: BorderRadius.circular(size * .24),
-      child: Image.network(url!, width: size, height: size, fit: BoxFit.cover, errorBuilder: (_, _, _) => fallback),
+      child: Image.network(
+        url!,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => fallback,
+      ),
     );
   }
 }
@@ -184,11 +294,21 @@ class Stars extends StatelessWidget {
   final double value;
   final double size;
   @override
-  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
-        for (var i = 1; i <= 5; i++)
-          Icon(value >= i - .25 ? Icons.star_rounded : (value >= i - .75 ? Icons.star_half_rounded : Icons.star_outline_rounded),
-              size: size, color: Brand.amber),
-      ]);
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      for (var i = 1; i <= 5; i++)
+        Icon(
+          value >= i - .25
+              ? Icons.star_rounded
+              : (value >= i - .75
+                    ? Icons.star_half_rounded
+                    : Icons.star_outline_rounded),
+          size: size,
+          color: Brand.amber,
+        ),
+    ],
+  );
 }
 
 class PlatformDot extends StatelessWidget {
@@ -199,8 +319,14 @@ class PlatformDot extends StatelessWidget {
     final c = context.pal.forPlatform(platform);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-      decoration: BoxDecoration(color: c.withValues(alpha: .14), borderRadius: BorderRadius.circular(7)),
-      child: Text(context.platformName(platform), style: TextStyle(color: c, fontSize: 11, fontWeight: FontWeight.w800)),
+      decoration: BoxDecoration(
+        color: c.withValues(alpha: .14),
+        borderRadius: BorderRadius.circular(7),
+      ),
+      child: Text(
+        context.platformName(platform),
+        style: TextStyle(color: c, fontSize: 11, fontWeight: FontWeight.w800),
+      ),
     );
   }
 }
@@ -211,11 +337,19 @@ class LoadingPanel extends StatelessWidget {
   final double height;
   @override
   Widget build(BuildContext context) => Panel(
-        child: SizedBox(
-          height: height,
-          child: Center(child: SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: context.pal.muted))),
+    child: SizedBox(
+      height: height,
+      child: Center(
+        child: SizedBox.square(
+          dimension: 22,
+          child: CircularProgressIndicator(
+            strokeWidth: 2.4,
+            color: context.pal.muted,
+          ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 String errorText(BuildContext context, Object e) {
@@ -236,20 +370,28 @@ class ErrorPanel extends StatelessWidget {
   final VoidCallback? onRetry;
   @override
   Widget build(BuildContext context) => Panel(
-        glow: context.pal.down,
-        child: Row(children: [
-          Icon(Icons.error_outline_rounded, color: context.pal.down),
-          const SizedBox(width: 12),
-          Expanded(child: Text(errorText(context, error))),
-          if (onRetry != null) TextButton(onPressed: onRetry, child: Text(context.l.retry)),
-        ]),
-      );
+    glow: context.pal.down,
+    child: Row(
+      children: [
+        Icon(Icons.error_outline_rounded, color: context.pal.down),
+        const SizedBox(width: 12),
+        Expanded(child: Text(errorText(context, error))),
+        if (onRetry != null)
+          TextButton(onPressed: onRetry, child: Text(context.l.retry)),
+      ],
+    ),
+  );
 }
 
 /// AsyncValue → widget, with the shared loading and error panels.
-Widget asyncPanel<T>(BuildContext context, AsyncValue<T> v, Widget Function(T) data, {double height = 120, VoidCallback? retry}) =>
-    switch (v) {
-      AsyncData(:final value) => data(value),
-      AsyncError(:final error) => ErrorPanel(error: error, onRetry: retry),
-      _ => LoadingPanel(height: height),
-    };
+Widget asyncPanel<T>(
+  BuildContext context,
+  AsyncValue<T> v,
+  Widget Function(T) data, {
+  double height = 120,
+  VoidCallback? retry,
+}) => switch (v) {
+  AsyncData(:final value) => data(value),
+  AsyncError(:final error) => ErrorPanel(error: error, onRetry: retry),
+  _ => LoadingPanel(height: height),
+};

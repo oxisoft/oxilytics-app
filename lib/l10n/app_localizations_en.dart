@@ -60,7 +60,7 @@ class L10nEn extends L10n {
 
   @override
   String get connectHelp =>
-      'In the OxiLytics web app open My profile → API tokens and create a read-only token for this device.';
+      'To enter it by hand: in the OxiLytics web app open My profile → API tokens and create a read-only token for this device.';
 
   @override
   String get connectAllowInsecure =>
@@ -344,5 +344,55 @@ class L10nEn extends L10n {
   @override
   String appVersion(String version) {
     return 'App $version';
+  }
+
+  @override
+  String get pairTitle => 'Pair with a QR code';
+
+  @override
+  String get pairLead =>
+      'In the OxiLytics web app open My profile → API tokens → Pair a device.';
+
+  @override
+  String get pairScan => 'Scan QR code';
+
+  @override
+  String get pairPaste => 'Paste pairing link';
+
+  @override
+  String get pairPasteNothing =>
+      'The clipboard has no OxiLytics pairing link. Copy it from the Pair a device window first.';
+
+  @override
+  String get pairOrManual => 'or enter it by hand';
+
+  @override
+  String get pairCancel => 'Cancel';
+
+  @override
+  String get scanTitle => 'Scan pairing code';
+
+  @override
+  String get scanTorch => 'Flashlight';
+
+  @override
+  String get scanHint =>
+      'Point the camera at the QR code in the Pair a device window.';
+
+  @override
+  String get scanWrongCode =>
+      'That is not an OxiLytics pairing code. Open My profile → API tokens → Pair a device.';
+
+  @override
+  String get scanNoPermission =>
+      'OxiLytics needs the camera to read the pairing code. Allow it in Settings, or paste the pairing link instead.';
+
+  @override
+  String get scanUnavailable =>
+      'The camera is not available. Paste the pairing link instead.';
+
+  @override
+  String errServerTooOld(String version, String min) {
+    return 'This server runs OxiLytics $version. The app needs $min or newer: update the server, then connect again.';
   }
 }

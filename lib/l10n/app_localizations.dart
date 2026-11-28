@@ -196,7 +196,7 @@ abstract class L10n {
   /// No description provided for @connectHelp.
   ///
   /// In en, this message translates to:
-  /// **'In the OxiLytics web app open My profile → API tokens and create a read-only token for this device.'**
+  /// **'To enter it by hand: in the OxiLytics web app open My profile → API tokens and create a read-only token for this device.'**
   String get connectHelp;
 
   /// No description provided for @connectAllowInsecure.
@@ -660,6 +660,90 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'App {version}'**
   String appVersion(String version);
+
+  /// No description provided for @pairTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair with a QR code'**
+  String get pairTitle;
+
+  /// No description provided for @pairLead.
+  ///
+  /// In en, this message translates to:
+  /// **'In the OxiLytics web app open My profile → API tokens → Pair a device.'**
+  String get pairLead;
+
+  /// No description provided for @pairScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR code'**
+  String get pairScan;
+
+  /// No description provided for @pairPaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste pairing link'**
+  String get pairPaste;
+
+  /// No description provided for @pairPasteNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'The clipboard has no OxiLytics pairing link. Copy it from the Pair a device window first.'**
+  String get pairPasteNothing;
+
+  /// No description provided for @pairOrManual.
+  ///
+  /// In en, this message translates to:
+  /// **'or enter it by hand'**
+  String get pairOrManual;
+
+  /// No description provided for @pairCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get pairCancel;
+
+  /// No description provided for @scanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan pairing code'**
+  String get scanTitle;
+
+  /// No description provided for @scanTorch.
+  ///
+  /// In en, this message translates to:
+  /// **'Flashlight'**
+  String get scanTorch;
+
+  /// No description provided for @scanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the camera at the QR code in the Pair a device window.'**
+  String get scanHint;
+
+  /// No description provided for @scanWrongCode.
+  ///
+  /// In en, this message translates to:
+  /// **'That is not an OxiLytics pairing code. Open My profile → API tokens → Pair a device.'**
+  String get scanWrongCode;
+
+  /// No description provided for @scanNoPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'OxiLytics needs the camera to read the pairing code. Allow it in Settings, or paste the pairing link instead.'**
+  String get scanNoPermission;
+
+  /// No description provided for @scanUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera is not available. Paste the pairing link instead.'**
+  String get scanUnavailable;
+
+  /// No description provided for @errServerTooOld.
+  ///
+  /// In en, this message translates to:
+  /// **'This server runs OxiLytics {version}. The app needs {min} or newer: update the server, then connect again.'**
+  String errServerTooOld(String version, String min);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

@@ -45,7 +45,7 @@ class L10nRu extends L10n {
 
   @override
   String get connectTokenHint =>
-      'Токен только для чтения: Мой профиль → API-токены';
+      'Токен только для чтения: My profile → API tokens';
 
   @override
   String get connectName => 'Название (необязательно)';
@@ -61,7 +61,7 @@ class L10nRu extends L10n {
 
   @override
   String get connectHelp =>
-      'В веб-версии OxiLytics откройте Мой профиль → API-токены и создайте токен только для чтения для этого устройства.';
+      'Чтобы ввести вручную: в веб-версии OxiLytics откройте My profile → API tokens и создайте токен только для чтения для этого устройства.';
 
   @override
   String get connectAllowInsecure =>
@@ -346,5 +346,54 @@ class L10nRu extends L10n {
   @override
   String appVersion(String version) {
     return 'Приложение $version';
+  }
+
+  @override
+  String get pairTitle => 'Подключение по QR-коду';
+
+  @override
+  String get pairLead =>
+      'В веб-версии OxiLytics откройте My profile → API tokens → Pair a device.';
+
+  @override
+  String get pairScan => 'Сканировать QR-код';
+
+  @override
+  String get pairPaste => 'Вставить ссылку подключения';
+
+  @override
+  String get pairPasteNothing =>
+      'В буфере обмена нет ссылки подключения OxiLytics. Сначала скопируйте её в окне «Pair a device».';
+
+  @override
+  String get pairOrManual => 'или введите вручную';
+
+  @override
+  String get pairCancel => 'Отмена';
+
+  @override
+  String get scanTitle => 'Сканирование кода';
+
+  @override
+  String get scanTorch => 'Фонарик';
+
+  @override
+  String get scanHint => 'Наведите камеру на QR-код в окне «Pair a device».';
+
+  @override
+  String get scanWrongCode =>
+      'Это не код подключения OxiLytics. Откройте My profile → API tokens → Pair a device.';
+
+  @override
+  String get scanNoPermission =>
+      'Камера нужна, чтобы прочитать код подключения. Разрешите доступ в Настройках или вставьте ссылку подключения.';
+
+  @override
+  String get scanUnavailable =>
+      'Камера недоступна. Вставьте ссылку подключения.';
+
+  @override
+  String errServerTooOld(String version, String min) {
+    return 'На сервере OxiLytics $version. Приложению нужна версия $min или новее: обновите сервер и подключитесь снова.';
   }
 }

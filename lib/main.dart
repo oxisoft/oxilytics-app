@@ -1,9 +1,14 @@
+import 'dart:async';
+
+import 'package:app_links/app_links.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'core/pairing.dart';
 import 'core/state.dart';
 import 'l10n/app_localizations.dart';
 import 'l10n/delegates.dart';
@@ -58,15 +63,45 @@ final _router = GoRouter(
   ],
 );
 
-class OxiLyticsApp extends ConsumerWidget {
+class OxiLyticsApp extends ConsumerStatefulWidget {
   const OxiLyticsApp({super.key});
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<OxiLyticsApp> createState() => _OxiLyticsAppState();
+}
+
+class _OxiLyticsAppState extends ConsumerState<OxiLyticsApp> {
+  StreamSubscription<Uri>? _links;
+
+  @override
+  void initState() {
+    super.initState();
+    // oxilytics://pair links opened from the camera app, a browser or a chat.
+    if (!kIsWeb) {
+      try {
+        _links = AppLinks().uriLinkStream.listen((uri) {
+          final p = parsePairLink(uri.toString());
+          if (p != null) ref.read(pendingPairProvider.notifier).offer(p);
+        }, onError: (_) {});
+      } on Object {
+        // Platform without deep link support (tests, Linux dev runs).
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _links?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final prefs = ref.watch(appPrefsProvider);
     final hasServer = ref.watch(serversProvider.select((s) => s.active != null));
+    final pending = ref.watch(pendingPairProvider) != null;
     final light = buildTheme(Brightness.light);
     final dark = buildTheme(Brightness.dark);
-    if (!hasServer) {
+    if (!hasServer || pending) {
       return MaterialApp(
         onGenerateTitle: (c) => L10n.of(c).appTitle,
         debugShowCheckedModeBanner: false,
@@ -76,7 +111,7 @@ class OxiLyticsApp extends ConsumerWidget {
         locale: prefs.locale,
         supportedLocales: L10n.supportedLocales,
         localizationsDelegates: appLocalizationsDelegates,
-        home: const ConnectScreen(),
+        home: ConnectScreen(fromLink: pending && hasServer),
       );
     }
     return MaterialApp.router(

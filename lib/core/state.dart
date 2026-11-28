@@ -124,3 +124,16 @@ class QueryNotifier extends Notifier<Query> {
 }
 
 final queryProvider = NotifierProvider<QueryNotifier, Query>(QueryNotifier.new);
+
+// ---- pairing hand-over -----------------------------------------------------
+
+/// A pairing link that arrived from outside (deep link). The connect screen
+/// takes it, fills the form and connects; null when nothing is waiting.
+class PendingPairNotifier extends Notifier<({String server, String token})?> {
+  @override
+  ({String server, String token})? build() => null;
+  void offer(({String server, String token}) p) => state = p;
+  void clear() => state = null;
+}
+
+final pendingPairProvider = NotifierProvider<PendingPairNotifier, ({String server, String token})?>(PendingPairNotifier.new);
