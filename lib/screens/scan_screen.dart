@@ -45,7 +45,7 @@ class _ScanState extends State<ScanScreen> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         foregroundColor: Colors.white,
-        title: Text(l.scanTitle),
+        title: Text(l.scanTitle, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
         actions: [
           IconButton(tooltip: l.scanTorch, icon: const Icon(Icons.flashlight_on_outlined), onPressed: _ctrl.toggleTorch),
         ],

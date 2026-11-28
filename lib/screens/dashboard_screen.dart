@@ -127,7 +127,6 @@ class _Headline extends StatelessWidget {
     final w = MediaQuery.sizeOf(context).width;
     final split = {for (final e in s.byPlatform.entries) e.key: e.value.downloads};
     final delta = change(s.totals.downloads, s.prev.downloads);
-    final hasApple = platform == null || platform == 'ios' || platform == 'macos';
     final hasAndroid = platform == null || platform == 'android';
 
     final hero = Panel(
@@ -148,9 +147,12 @@ class _Headline extends StatelessWidget {
     );
 
     final kpis = <Widget>[
-      if (hasApple)
-        _Kpi(label: l.kpiRedownloads, value: context.n(s.totals.redownloads), delta: change(s.totals.redownloads, s.prev.redownloads), note: platform == null ? l.onlyStore(l.storeAppStore) : null, icon: Icons.replay_rounded, color: p.ios),
-      _Kpi(label: l.kpiUninstalls, value: context.n(s.totals.uninstalls), delta: change(s.totals.uninstalls, s.prev.uninstalls), inverse: true, icon: Icons.remove_circle_outline_rounded, color: p.android),
+      // Single-store metrics never on the portfolio view (Alex, asked twice): redownloads
+      // exist only in App Store reports, uninstalls in practice only in Google Play ones.
+      if (platform == 'ios' || platform == 'macos')
+        _Kpi(label: l.kpiRedownloads, value: context.n(s.totals.redownloads), delta: change(s.totals.redownloads, s.prev.redownloads), icon: Icons.replay_rounded, color: p.ios),
+      if (platform == 'android')
+        _Kpi(label: l.kpiUninstalls, value: context.n(s.totals.uninstalls), delta: change(s.totals.uninstalls, s.prev.uninstalls), inverse: true, icon: Icons.remove_circle_outline_rounded, color: p.android),
       _Kpi(label: l.kpiCrashes, value: context.n(s.totals.crashes), delta: change(s.totals.crashes, s.prev.crashes), inverse: true, icon: Icons.bug_report_outlined, color: p.down, note: hasAndroid && s.totals.anrs > 0 ? 'ANR ${context.n(s.totals.anrs)}' : null),
       _RatingKpi(r: s.reviews),
     ];
@@ -171,11 +173,19 @@ class _Headline extends StatelessWidget {
     ]);
 
     if (w >= 1000) {
+      // Wide: the tile rows share the hero's height, so one row (portfolio view: crashes +
+      // rating) fills the space instead of leaving a gap under it.
+      final wideGrid = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        for (var i = 0; i < kpis.length; i += 2) ...[
+          if (i > 0) const SizedBox(height: 12),
+          Expanded(child: pair(kpis.sublist(i, (i + 2).clamp(0, kpis.length)))),
+        ],
+      ]);
       return IntrinsicHeight(
         child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Expanded(flex: 5, child: hero),
           const SizedBox(width: 16),
-          Expanded(flex: 6, child: grid),
+          Expanded(flex: 6, child: wideGrid),
         ]),
       );
     }
