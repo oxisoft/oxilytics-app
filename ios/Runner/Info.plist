@@ -13,6 +13,11 @@
 			</array>
 		</dict>
 	</array>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>ru</string>
+	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>OxiLytics uses the camera only to read the pairing QR code from your OxiLytics server.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
