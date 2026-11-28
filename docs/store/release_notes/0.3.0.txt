@@ -1,0 +1,6 @@
+First test build of OxiLytics for phones, tablets and Mac.
+
+- Pair with your OxiLytics server by scanning the QR code from My profile, or paste the pairing link.
+- Portfolio dashboard: downloads, crashes, ratings and reviews from App Store and Google Play in one place.
+- Light and dark theme follow your system; English and Russian.
+- Read-only: the app never changes anything on your server.

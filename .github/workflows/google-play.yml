@@ -1,0 +1,152 @@
+name: Google Play release
+
+# Builds the Android App Bundle, signs it with the Play upload key and uploads it to the
+# INTERNAL testing track of Google Play (io.oxisoft.oxilytics). Nothing is ever promoted to
+# closed, open or production testing: those stay clicks in the Play Console. Runs on a
+# pushed tag v<version>+<build> (equal to the version in pubspec.yaml) or by
+# hand; by hand, upload=false only builds and checks the signed bundle.
+#
+# Secrets of the google-play environment (deployment branches: main and v* tags):
+#   ANDROID_KEYSTORE_B64    base64 of the upload keystore (PKCS12)
+#   ANDROID_KEY_ALIAS       key alias in it
+#   ANDROID_KEY_PASSWORD    key password
+#   ANDROID_STORE_PASSWORD  keystore password
+#   PLAY_SA_JSON            Google Play service account JSON (release to testing tracks)
+#
+# The release notes come from docs/store/release_notes/<version>.txt (en-US) and
+# <version>.ru-RU.txt; the upload refuses when a Play listing language has none.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag or commit to build
+        default: main
+      upload:
+        description: Upload to the Play internal track (off = build and check only)
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ inputs.ref || github.ref }}
+  cancel-in-progress: false
+
+env:
+  PLAY_PACKAGE: io.oxisoft.oxilytics
+  # SHA-256 of the upload certificate: a bundle signed with anything else is refused.
+  UPLOAD_CERT_SHA256: 35ef1ea9d1ef5c46dbcb1ecd1bc08cfe8748d5a73f18e61230780a64ca80ebfc
+
+jobs:
+  release:
+    name: Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    environment: google-play
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+          persist-credentials: false
+
+      - name: Version
+        id: version
+        env:
+          TAG: ${{ github.ref_name }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          version=$(sed -n 's/^version: *//p' pubspec.yaml)
+          case "$version" in *+*) ;; *) echo "pubspec version $version has no +build"; exit 1 ;; esac
+          if [ "$EVENT" = push ]; then
+            echo "tag $TAG, pubspec $version"
+            [ "${TAG#v}" = "$version" ] || [ "${TAG#v}" = "${version%%+*}" ]
+          fi
+          echo "name=${version%%+*}" >>"$GITHUB_OUTPUT"
+          echo "code=${version#*+}" >>"$GITHUB_OUTPUT"
+
+      - name: Release notes
+        env:
+          NAME: ${{ steps.version.outputs.name }}
+        run: |
+          for f in "docs/store/release_notes/$NAME.txt" "docs/store/release_notes/$NAME.ru-RU.txt"; do
+            test -s "$f" || { echo "missing $f"; exit 1; }
+            n=$(wc -m <"$f")
+            [ "$n" -le 501 ] || { echo "$f has $n characters, Play allows 500"; exit 1; }
+          done
+
+      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      # No cache: a release is built from a clean toolchain.
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version-file: pubspec.yaml
+
+
+      - name: Dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Upload key
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+        run: |
+          for v in KS_B64 KEY_ALIAS KEY_PASSWORD STORE_PASSWORD; do
+            [ -n "${!v}" ] || { echo "the google-play environment lacks a signing secret ($v)"; exit 1; }
+          done
+          umask 077
+          mkdir -p "$RUNNER_TEMP/sign"
+          printf '%s' "$KS_B64" | base64 -d >"$RUNNER_TEMP/sign/upload.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/sign/upload.jks"
+            echo "storePassword=$STORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } >"$RUNNER_TEMP/sign/key.properties"
+
+      # Obfuscated Dart; its symbols (build/debug-info) are not kept, so Dart stack traces from
+      # store builds stay unsymbolised.
+      - name: Build the app bundle
+        run: ANDROID_KEY_PROPERTIES="$RUNNER_TEMP/sign/key.properties" flutter build appbundle --release --obfuscate --split-debug-info=build/debug-info
+
+      - name: Check the bundle
+        run: |
+          aab=build/app/outputs/bundle/release/app-release.aab
+          ls -la "$aab"
+          signer=$(keytool -printcert -jarfile "$aab" | sed -n 's/^[[:space:]]*SHA256: //p' | head -1 | tr -d ':' | tr 'A-F' 'a-f')
+          echo "signed by $signer"
+          [ "$signer" = "$UPLOAD_CERT_SHA256" ] || { echo "not signed with the upload key"; exit 1; }
+
+      - name: Keep the signed bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app-release-aab
+          path: build/app/outputs/bundle/release/app-release.aab
+          retention-days: 30
+
+      - name: Upload to the internal track
+        if: github.event_name == 'push' || inputs.upload
+        env:
+          PLAY_SA_JSON: ${{ secrets.PLAY_SA_JSON }}
+          NAME: ${{ steps.version.outputs.name }}
+        run: |
+          [ -n "$PLAY_SA_JSON" ] || { echo "the google-play environment has no PLAY_SA_JSON"; exit 1; }
+          umask 077
+          printf '%s' "$PLAY_SA_JSON" >"$RUNNER_TEMP/sign/play.json"
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet -r scripts/play-requirements.txt
+          PLAY_SA_FILE="$RUNNER_TEMP/sign/play.json" "$RUNNER_TEMP/venv/bin/python" docs/store/android/play_upload_internal.py \
+            build/app/outputs/bundle/release/app-release.aab "$NAME"
+
+      - name: Remove the signing material
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/sign"
